@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://lyfenotebook.com/img/en-ana-sayfa.jpg">
 <meta property="og:url" content="https://lyfenotebook.com/">
 <link rel="preload" href="fonts/Figtree-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="landing.css?v=4">
+<link rel="stylesheet" href="landing.css?v=5">
 </head>
 <body class="landing">
 
@@ -101,8 +101,8 @@
 
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-<script src="odalar.js?v=2" defer></script>
-<script src="defter.js?v=7" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="defter.js?v=11"></script>
+<script>setTimeout(()=>{if(!document.body.classList.contains('has-3d'))document.body.classList.add('no-3d')},12000)</script>
 </body>
 </html>

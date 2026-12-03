@@ -56,7 +56,10 @@ b { font-weight: 700 }
 .lang:hover { color: var(--ink); border-color: var(--ink) }
 
 /* The notebook: fixed on the left of a wide screen, the story scrolls on the right. */
-.stage { position: fixed; top: 0; left: 0; width: var(--stage-w); height: 100vh; height: 100svh; z-index: 1 }
+.stage {
+  position: fixed; top: 0; left: 0; width: var(--stage-w); height: 100vh; height: 100svh; z-index: 1;
+  -webkit-mask: linear-gradient(to right, #000 84%, transparent); mask: linear-gradient(to right, #000 84%, transparent);
+}
 .stage canvas { display: block; width: 100%; height: 100% }
 
 main { position: relative; z-index: 2; margin-left: var(--stage-w); padding: 0 max(40px, env(safe-area-inset-right)) 0 24px; max-width: calc(var(--stage-w) + 620px) }
