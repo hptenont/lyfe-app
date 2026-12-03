@@ -3,21 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lyfe</title>
-<meta name="description" content="Lyfe: notların, harcamaların, yerlerin ve günlerin tek yerde.">
-<link rel="alternate" hreflang="en" href="../">
-<link rel="stylesheet" href="../style.css">
+<title>Lyfe Defter</title>
+<meta name="description" content="Lyfe, iPhone'undaki defterin. Notların, sesli notların, harcamaların, alışkanlıkların ve gittiğin yerler olduğu güne düşer. 24 Aralık'ta App Store'da.">
+<link rel="canonical" href="https://lyfenotebook.com/tr/">
+<link rel="alternate" hreflang="en" href="https://lyfenotebook.com/">
+<link rel="alternate" hreflang="tr" href="https://lyfenotebook.com/tr/">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F3F1EA">
+<meta property="og:title" content="Lyfe Defter">
+<meta property="og:description" content="Biri hatırlasa ne güzel olurdu, değil mi? Lyfe günlerini tek defterde tutar. 24 Aralık'ta App Store'da.">
+<meta property="og:image" content="https://lyfenotebook.com/img/tr-ana-sayfa.jpg">
+<meta property="og:url" content="https://lyfenotebook.com/tr/">
+<link rel="preload" href="../fonts/Figtree-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../landing.css?v=2">
 </head>
-<body>
-<main>
-<nav><span class="mark" role="img" aria-label="Lyfe"><span class="logo"></span></span><a class="lang" href="../" lang="en">English</a></nav>
-<h1>Lyfe</h1>
-<div class="date">Notların, harcamaların, yerlerin ve günlerin tek yerde. iPhone ve Apple Watch için.</div>
-<div class="links">
-<a href="../gizlilik/">Gizlilik</a>
-<a href="../destek/">Destek</a>
-</div>
-<footer>© 2026 Necati Karakurt</footer>
+<body class="landing">
+
+<header class="top">
+  <a class="brand" href="./" aria-label="Lyfe Defter"><span class="logo"></span><span class="word">Defter</span></a>
+  <a class="lang" href="../" lang="en" hreflang="en">English</a>
+</header>
+
+<div class="stage" aria-hidden="true"><canvas id="defter"></canvas></div>
+
+<main id="story">
+
+  <section class="step hero" data-step="0">
+    <p class="kicker">Lyfe Defter · iPhone ve Apple Watch için</p>
+    <h1>Biri hatırlasa ne güzel olurdu, değil mi?</h1>
+    <p class="lead">Lyfe, iPhone'undaki defterin. Yazdığını, söylediğini, harcadığını ve sürdürdüğün alışkanlıkları Lyfe senin için kaydeder. Her şey olduğu güne düşer, istediğin zaman dönüp bakarsın.</p>
+    <p class="badge"><span>App Store'da</span> <b>24 Aralık</b></p>
+    <p class="cue">Defteri açmak için kaydır</p>
+  </section>
+
+  <section class="step" data-step="1">
+    <p class="kicker">01 · Notlar</p>
+    <h2>Yaz ya da söyle, yeter.</h2>
+    <p>Her ekranda aynı yerde tek bir düğme. Dokun, not açılsın. Basılı tut; sesli, fotoğraflı ya da videolu not al.</p>
+    <p>Sesli notlar telefonunda yazıya dönüşür, dinlerken söylenen kelime yanar. Bir kelimenin önüne iki nokta koy, mesela <b>:iş</b>; not aynı etiketli notların yanına geçer.</p>
+    <img class="shot" src="../img/tr-etiket-is.jpg" width="702" height="1520" alt="Lyfe'ın notlar ekranı ve etiketler: iş, kitap, seyahat, spor." loading="lazy">
+  </section>
+
+  <section class="step" data-step="2">
+    <p class="kicker">02 · Günler</p>
+    <h2>Her günün kendi sayfası var.</h2>
+    <p>Bir güne dokun, hepsi sırayla orada: sabahki koşu, bitirdiğin kitap, nasıl hissettiğin, neye para verdiğin.</p>
+    <img class="shot" src="../img/tr-gun.jpg" width="702" height="1520" alt="Lyfe'ta bir günün sayfası: sabah koşusu, ruh hali, kitap ve ödeme, saat sırasıyla." loading="lazy">
+  </section>
+
+  <section class="step" data-step="3">
+    <p class="kicker">03 · Para</p>
+    <h2>Bütün paran tek sayfada.</h2>
+    <p>Harcamalar, kartlar, borçlar ve taksitler tek bir defterde. Yaklaşan ödemeleri ve taksitler bitince elinde ne kalacağını gör.</p>
+    <p>Alışveriş listesinde bir şeyi işaretle, kaça aldığını yaz; harcamana kendiliğinden eklenir.</p>
+    <img class="shot" src="../img/tr-harcama.jpg" width="702" height="1520" alt="Lyfe'ın harcama ekranı: bu ayın toplamı, yaklaşan ödemeler ve bugünün harcamaları." loading="lazy">
+  </section>
+
+  <section class="step" data-step="4">
+    <p class="kicker">04 · Alışkanlıklar</p>
+    <h2>Küçük alışkanlıkları Lyfe sayar.</h2>
+    <p>Su, kitap, haftada üç koşu. Günde bir dokunuş yeter, seriyi Lyfe tutar. Yalnız senin bilmeni istediklerini Face ID'nin arkasına sakla.</p>
+    <img class="shot" src="../img/tr-ana-sayfa.jpg" width="702" height="1520" alt="Lyfe'ın ana sayfası: bugünün ruh hali, dört alışkanlık ve serileri." loading="lazy">
+  </section>
+
+  <section class="step" data-step="5">
+    <p class="kicker">05 · Ruh hali</p>
+    <h2>Bugün nasıldı?</h2>
+    <p>Günün ruh hali tek dokunuş. Ay sonunda Lyfe, ayın çoğunlukla nasıl geçtiğini söyler.</p>
+    <img class="shot" src="../img/tr-ruh-hali.jpg" width="702" height="1520" alt="Lyfe'ın kasım ayı ruh hali takvimi ve ayın kısa özeti." loading="lazy">
+  </section>
+
+  <section class="step" data-step="6">
+    <p class="kicker">06 · Senin</p>
+    <h2>Her şey senin iCloud'unda.</h2>
+    <p>Lyfe'a yazdığın her şey kendi iCloud hesabında durur. Lyfe'ın kendi sunucusu yok; notlarını, harcamalarını, gittiğin yerleri göremez. Reklam yok, üyelik yok.</p>
+    <img class="shot" src="../img/tr-izin-konum.jpg" width="702" height="1520" alt="Lyfe, notun nerede yazıldığını kaydetmeden önce sorar ve konumun yalnız senin iCloud'unda durduğunu söyler." loading="lazy">
+  </section>
+
+  <section class="step end" data-step="7">
+    <p class="kicker">24 Aralık</p>
+    <h2>Yeni sayfan 24 Aralık'ta başlıyor.</h2>
+    <p>Lyfe, iPhone ve Apple Watch için App Store'a ücretsiz geliyor.</p>
+    <p class="mail">Soru ya da fikir? <a href="mailto:hello@lyfenotebook.com">hello@lyfenotebook.com</a></p>
+    <nav class="rows">
+      <a href="../gizlilik/">Gizlilik</a>
+      <a href="../destek/">Destek</a>
+    </nav>
+    <footer>© 2026 Lyfe Defter · <a href="https://www.instagram.com/lyfenotebook/">Instagram</a> · <a href="https://www.tiktok.com/@lyfenotebook">TikTok</a> · <a href="https://www.youtube.com/@lyfenotebook">YouTube</a></footer>
+  </section>
+
 </main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="../defter.js?v=3" defer></script>
 </body>
 </html>

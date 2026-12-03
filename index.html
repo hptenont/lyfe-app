@@ -3,21 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lyfe</title>
-<meta name="description" content="Lyfe: your notes, spending, places and days in one place.">
-<link rel="alternate" hreflang="tr" href="tr/">
-<link rel="stylesheet" href="style.css">
+<title>Lyfe Notebook</title>
+<meta name="description" content="Lyfe is a notebook on your iPhone. Notes, voice notes, spending, habits and the places you go, each on the day it happened. On the App Store December 24.">
+<link rel="canonical" href="https://lyfenotebook.com/">
+<link rel="alternate" hreflang="en" href="https://lyfenotebook.com/">
+<link rel="alternate" hreflang="tr" href="https://lyfenotebook.com/tr/">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F3F1EA">
+<meta property="og:title" content="Lyfe Notebook">
+<meta property="og:description" content="Wouldn't it be nice if someone remembered? Lyfe keeps your days in one notebook. On the App Store December 24.">
+<meta property="og:image" content="https://lyfenotebook.com/img/en-ana-sayfa.jpg">
+<meta property="og:url" content="https://lyfenotebook.com/">
+<link rel="preload" href="fonts/Figtree-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="landing.css?v=2">
 </head>
-<body>
-<main>
-<nav><span class="mark" role="img" aria-label="Lyfe"><span class="logo"></span></span><a class="lang" href="tr/" lang="tr">Türkçe</a></nav>
-<h1>Lyfe</h1>
-<div class="date">Your notes, spending, places and days in one place. For iPhone and Apple Watch.</div>
-<div class="links">
-<a href="en/privacy/">Privacy</a>
-<a href="en/support/">Support</a>
-</div>
-<footer>© 2026 Necati Karakurt</footer>
+<body class="landing">
+
+<header class="top">
+  <a class="brand" href="./" aria-label="Lyfe Notebook"><span class="logo"></span><span class="word">Notebook</span></a>
+  <a class="lang" href="tr/" lang="tr" hreflang="tr">Türkçe</a>
+</header>
+
+<div class="stage" aria-hidden="true"><canvas id="defter"></canvas></div>
+
+<main id="story">
+
+  <section class="step hero" data-step="0">
+    <p class="kicker">Lyfe Notebook · for iPhone and Apple Watch</p>
+    <h1>Wouldn't it be nice if someone remembered?</h1>
+    <p class="lead">Lyfe is a notebook on your iPhone. What you write, say, spend and keep up with lands on the day it happened, so you can always look back.</p>
+    <p class="badge"><span>On the App Store</span> <b>December 24</b></p>
+    <p class="cue">Scroll to open the notebook</p>
+  </section>
+
+  <section class="step" data-step="1">
+    <p class="kicker">01 · Notes</p>
+    <h2>Write it, or just say it.</h2>
+    <p>One button, in the same place on every screen. Tap it for a note. Hold it for a voice, photo or video note.</p>
+    <p>Voice notes turn into text right on your phone, and the words light up as you listen back. Put a colon before a word, like <b>:work</b>, and the note joins the others with that tag.</p>
+    <img class="shot" src="img/en-etiket-is.jpg" width="702" height="1520" alt="Lyfe's notes screen with tags: work, books, sport, travel." loading="lazy">
+  </section>
+
+  <section class="step" data-step="2">
+    <p class="kicker">02 · Days</p>
+    <h2>Every day gets its own page.</h2>
+    <p>Tap a day and it's all there in order: the run in the morning, the book you finished, how you felt, what you paid for.</p>
+    <img class="shot" src="img/en-gun.jpg" width="702" height="1520" alt="A day page in Lyfe: a morning run, a mood, a book, a payment, in order of time." loading="lazy">
+  </section>
+
+  <section class="step" data-step="3">
+    <p class="kicker">03 · Money</p>
+    <h2>All your money on one page.</h2>
+    <p>Spending, cards, debts and installments in one simple ledger. See what's coming and what will be left once the installments are done.</p>
+    <p>Tick something off your shopping list, say how much it was, and it's in.</p>
+    <img class="shot" src="img/en-harcama.jpg" width="702" height="1520" alt="Lyfe's spending screen: this month's total, coming payments and today's expenses." loading="lazy">
+  </section>
+
+  <section class="step" data-step="4">
+    <p class="kicker">04 · Habits</p>
+    <h2>Small habits, counted for you.</h2>
+    <p>Water, reading, a run three times a week. One tap a day and Lyfe keeps the streak. Hide the ones that are just for you behind Face ID.</p>
+    <img class="shot" src="img/en-ana-sayfa.jpg" width="702" height="1520" alt="Lyfe's home screen: today's mood, four habits with their streaks, and spending." loading="lazy">
+  </section>
+
+  <section class="step" data-step="5">
+    <p class="kicker">05 · Mood</p>
+    <h2>How was today?</h2>
+    <p>One tap for the day's mood. At the end of the month, Lyfe tells you how it mostly went.</p>
+    <img class="shot" src="img/en-ruh-hali.jpg" width="702" height="1520" alt="Lyfe's mood calendar for November, with a short summary of the month." loading="lazy">
+  </section>
+
+  <section class="step" data-step="6">
+    <p class="kicker">06 · Yours</p>
+    <h2>It stays in your iCloud.</h2>
+    <p>Everything you keep in Lyfe lives in your own iCloud account. Lyfe has no server of its own and can't see your notes, spending or places. No ads, no sign-up.</p>
+    <img class="shot" src="img/en-izin-konum.jpg" width="702" height="1520" alt="Lyfe asks before it saves where a note was written, and explains that the location stays in your iCloud." loading="lazy">
+  </section>
+
+  <section class="step end" data-step="7">
+    <p class="kicker">December 24</p>
+    <h2>Your next page starts December 24.</h2>
+    <p>Lyfe arrives on the App Store for iPhone and Apple Watch, free.</p>
+    <p class="mail">Questions or ideas? <a href="mailto:hello@lyfenotebook.com">hello@lyfenotebook.com</a></p>
+    <nav class="rows">
+      <a href="en/privacy/">Privacy</a>
+      <a href="en/support/">Support</a>
+    </nav>
+    <footer>© 2026 Lyfe Notebook · <a href="https://www.instagram.com/lyfenotebook/">Instagram</a> · <a href="https://www.tiktok.com/@lyfenotebook">TikTok</a> · <a href="https://www.youtube.com/@lyfenotebook">YouTube</a></footer>
+  </section>
+
 </main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="defter.js?v=3" defer></script>
 </body>
 </html>
