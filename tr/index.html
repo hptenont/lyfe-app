@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://lyfenotebook.com/img/tr-ana-sayfa.jpg">
 <meta property="og:url" content="https://lyfenotebook.com/tr/">
 <link rel="preload" href="../fonts/Figtree-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../landing.css?v=2">
+<link rel="stylesheet" href="../landing.css?v=4">
 </head>
 <body class="landing">
 
@@ -24,7 +24,14 @@
   <a class="lang" href="../" lang="en" hreflang="en">English</a>
 </header>
 
-<div class="stage" aria-hidden="true"><canvas id="defter"></canvas></div>
+<div class="stage">
+  <canvas id="defter" aria-hidden="true"></canvas>
+  <div class="rooms" hidden>
+    <span class="room-name" aria-live="polite"></span>
+    <button class="room-prev" type="button" aria-label="Önceki oda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="room-next" type="button" aria-label="Sonraki oda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
 
 <main id="story">
 
@@ -95,6 +102,7 @@
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-<script src="../defter.js?v=3" defer></script>
+<script src="../odalar.js?v=2" defer></script>
+<script src="../defter.js?v=7" defer></script>
 </body>
 </html>
