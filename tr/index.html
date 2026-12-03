@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://lyfenotebook.com/img/tr-ana-sayfa.jpg">
 <meta property="og:url" content="https://lyfenotebook.com/tr/">
 <link rel="preload" href="../fonts/Figtree-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../landing.css?v=5">
+<link rel="stylesheet" href="../landing.css?v=6">
 </head>
 <body class="landing">
 
@@ -26,11 +26,6 @@
 
 <div class="stage">
   <canvas id="defter" aria-hidden="true"></canvas>
-  <div class="rooms" hidden>
-    <span class="room-name" aria-live="polite"></span>
-    <button class="room-prev" type="button" aria-label="Önceki oda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button class="room-next" type="button" aria-label="Sonraki oda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-  </div>
 </div>
 
 <main id="story">
@@ -102,7 +97,7 @@
 </main>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="../defter.js?v=12"></script>
+<script type="module" src="../defter.js?v=13"></script>
 <script>setTimeout(()=>{if(!document.body.classList.contains('has-3d'))document.body.classList.add('no-3d')},12000)</script>
 </body>
 </html>

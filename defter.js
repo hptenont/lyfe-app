@@ -1,25 +1,10 @@
-// lyfenotebook.com · the notebook that lands on a desk and opens as you scroll.
-// On load the blue notebook drifts down, tilted. One corner touches the desk first: a ripple starts
-// from that corner and the room appears around it (odalar.js: a study corner, a kitchen table, a
-// bedside at night) while the notebook rocks and settles flat. The arrows over the notebook swap
-// rooms: the old room folds back, the notebook lifts and lands again, the new room ripples out.
-// Scroll position → one number `s`: 0 closed, 0→1 the band slides off and the cover opens,
-// k→k+1 leaf k-1 turns, 6.5→7 the date card drops on the last page.
-// Light: physical lights, soft shadows, an environment for reflections, contact shadows (GTAO),
-// a shallow depth of field, a little bloom on lamps, and a film pass (vignette, grain, warmth).
-// Add ?ayar to the address for the motion sliders.
+// lyfenotebook.com · the notebook that opens as you scroll.
+// The blue notebook floats over the page and leans towards the pointer; scrolling lays it down
+// and opens it. Scroll position → one number `s`: 0 closed, 0→1 the band slides off and the
+// cover opens, k→k+1 leaf k-1 turns, 6.5→7 the date card drops on the last page.
+// Each spread rests while its text is read. The page's own paper shows through the canvas.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { makeTextures } from './dokular.js?v=3';
-import { buildRooms } from './odalar.js?v=5';
 
 main();
 
@@ -32,7 +17,7 @@ function main() {
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     if (!renderer.capabilities.isWebGL2) throw new Error('webgl2');
   } catch (e) { return off(); }
 
@@ -43,9 +28,6 @@ function main() {
   const mobile = matchMedia('(max-width: 900px)');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // motion settings; ?ayar shows sliders for them
-  const DEF = { drop: 3.7, wave: 3.9, width: 0.62, rim: 0.05, bump: 0.43, idle: 0.9 };
-  const P = { ...DEF };
 
   // What is written on the pages. The real copy is in the HTML; these are the notebook's own scribbles.
   const T = {
@@ -273,147 +255,26 @@ function main() {
     g.putImageData(im, 0, 0);
   }, [14, 18], true);
 
-  // ---------- the wave material kit (odalar.js builds the rooms with it) ----------
-  const puff = cv(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
-  const HEAD = 'uniform float uR;\nuniform vec3 uC;\nuniform float uW;\nuniform float uBump;\nuniform float uRim;\nuniform vec3 uInk;\nvarying vec3 vWaveW;\n';
-  // the ripple: nothing past radius uR is drawn; an ink line rides the front, and the surface
-  // lifts a little as it passes (never right under the notebook)
-  function waveVertex(sh, bump) {
-    sh.vertexShader = HEAD + sh.vertexShader.replace('#include <project_vertex>', bump ? [
-      'vec4 wp = modelMatrix * vec4(transformed, 1.0);',
-      'vWaveW = wp.xyz;',
-      'float wd0 = distance(wp.xyz, uC);',
-      'float wq = (wd0 - uR) / (uW * 1.8 + 0.001);',
-      'wp.y += uBump * smoothstep(1.1, 1.9, length(wp.xz)) * exp(-wq * wq);',
-      'vec4 mvPosition = viewMatrix * wp;',
-      'gl_Position = projectionMatrix * mvPosition;',
-    ].join('\n') : '#include <project_vertex>\nvWaveW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-  }
-  function waveFragment(sh) {
-    sh.fragmentShader = HEAD + sh.fragmentShader
-      .replace(/void main\s*\(\)\s*\{/, 'void main() {\n  float wd = distance(vWaveW, uC);\n  if (wd > uR) discard;')
-      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, uInk, uRim * smoothstep(uR - uW, uR, wd));');
-  }
-  const K = {
-    THREE, RoundedBoxGeometry, T, puff,
-    uniforms: () => ({ uR: { value: 0 }, uC: { value: new THREE.Vector3() }, uW: { value: P.width }, uBump: { value: P.bump }, uRim: { value: P.rim }, uInk: { value: lin(INK) } }),
-    wave(U, env) {
-      const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-      depth.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); waveVertex(sh, false); waveFragment(sh); };
-      const dist = new THREE.MeshDistanceMaterial();
-      dist.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); waveVertex(sh, false); waveFragment(sh); };
-      const mat = (color, o = {}) => {
-        const phys = o.phys || o.cc || o.sheen;
-        const m = new (phys ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({
-          color: lin(color), roughness: o.rough != null ? o.rough : 0.85, metalness: o.metal || 0,
-          map: o.map || null, bumpMap: o.bump || null, bumpScale: o.bs != null ? o.bs : 1,
-          envMapIntensity: o.env != null ? o.env : env,
-          side: o.side || THREE.FrontSide, transparent: !!o.t, opacity: o.o != null ? o.o : 1, depthWrite: !o.t,
-        });
-        if (phys) {
-          if (o.cc) { m.clearcoat = o.cc; m.clearcoatRoughness = o.ccr != null ? o.ccr : 0.2; }
-          if (o.sheen) { m.sheen = o.sheen; m.sheenColor = lin(o.sheenColor || '#ffffff'); m.sheenRoughness = o.sheenRough != null ? o.sheenRough : 0.6; }
-        }
-        if (o.e) { m.emissive = lin(o.e); m.emissiveIntensity = o.ei != null ? o.ei : 1; if (o.emap) m.emissiveMap = o.emap; }
-        m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); waveVertex(sh, true); waveFragment(sh); };
-        return m;
-      };
-      return { mat, depth, dist };
-    },
-  };
 
-  // ---------- renderer, scene, effects ----------
-  renderer.setPixelRatio(Math.min(1.5, devicePixelRatio));
+  // ---------- renderer, scene, light ----------
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 120);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 
-  // the empty page around the notebook must come out exactly as the paper colour after tone
-  // mapping, so the clear colour is the paper colour run backwards through ACES
-  function acesOut(c) {
-    const v = c.map((x) => x / 0.6);
-    const I = [[0.59719, 0.07600, 0.02840], [0.35458, 0.90834, 0.13383], [0.04823, 0.01566, 0.83777]];
-    const O = [[1.60475, -0.10208, -0.00327], [-0.53108, 1.10813, -0.07276], [-0.07367, -0.00605, 1.07602]];
-    const a = [0, 1, 2].map((r) => I[0][r] * v[0] + I[1][r] * v[1] + I[2][r] * v[2])
-      .map((x) => (x * (x + 0.0245786) - 0.000090537) / (x * (0.983729 * x + 0.4329510) + 0.238081));
-    return [0, 1, 2].map((r) => Math.min(1, Math.max(0, O[0][r] * a[0] + O[1][r] * a[1] + O[2][r] * a[2])));
-  }
-  const paper = lin(ZEMIN), want = [paper.r, paper.g, paper.b];
-  let Lc = want.slice();
-  for (let i = 0; i < 80; i++) { const o = acesOut(Lc); Lc = Lc.map((x, k) => x * Math.pow(want[k] / Math.max(o[k], 1e-4), 0.7)); }
-  scene.background = new THREE.Color().setRGB(Lc[0], Lc[1], Lc[2], THREE.LinearSRGBColorSpace);
-  const paperLum = 0.2126 * Lc[0] + 0.7152 * Lc[1] + 0.0722 * Lc[2];
-
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xd8d2c2, 0.5); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff1dc, 3); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 50 });
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
-  scene.add(sun, sun.target);
-  const lamp = new THREE.PointLight(0xffe2a6, 0, 0, 2); lamp.castShadow = true;
-  lamp.shadow.mapSize.set(512, 512); lamp.shadow.bias = -0.002; lamp.shadow.radius = 4;
-  lamp.shadow.camera.near = 0.05; lamp.shadow.camera.far = 25; scene.add(lamp);
-  // before the desk is there, the notebook's shadow falls on the page itself
-  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16, color: 0x1F3398 }));
-  catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.0006; catcher.receiveShadow = true; scene.add(catcher);
-
-  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-  const composer = new EffectComposer(renderer, rt);
-  composer.addPass(new RenderPass(scene, cam));
-  const gtao = new GTAOPass(scene, cam, 4, 4);
-  gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0; gtao.enabled = false;
-  gtao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 16 });
-  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-  composer.addPass(gtao);
-  const bokeh = new BokehPass(scene, cam, { focus: 5, aperture: 0, maxblur: 0.007 }); bokeh.enabled = false;
-  composer.addPass(bokeh);
-  // a single broken pixel (an overflowing highlight, a divide by zero on some graphics chips) would be
-  // smeared by the glow's blur into a black rectangle; clean such pixels and cap highlights first
-  composer.addPass(new ShaderPass({
-    uniforms: { tDiffuse: { value: null } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: [
-      'uniform sampler2D tDiffuse; varying vec2 vUv;',
-      'void main(){',
-      '  vec4 c = texture2D(tDiffuse, vUv);',
-      '  bool bad = any(isnan(c.rgb)) || any(isinf(c.rgb)) || c.r != c.r || c.g != c.g || c.b != c.b;',
-      '  gl_FragColor = bad ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(clamp(c.rgb, 0.0, 48.0), c.a);',
-      '}',
-    ].join('\n'),
-  }));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.55, paperLum * 1.12);
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-  const film = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, uVig: { value: 0 }, uGrain: { value: 0 }, uT: { value: 0 }, uWarm: { value: 0 } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: [
-      'uniform sampler2D tDiffuse; uniform float uVig; uniform float uGrain; uniform float uT; uniform float uWarm; varying vec2 vUv;',
-      'float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }',
-      'void main(){',
-      '  vec4 c = texture2D(tDiffuse, vUv); vec2 d = vUv - 0.5;',
-      '  c.rgb *= 1.0 - uVig * smoothstep(0.32, 0.95, length(d * vec2(1.2, 1.0)));',
-      '  c.rgb = mix(c.rgb, c.rgb * vec3(1.035, 1.0, 0.94) + vec3(0.008, 0.004, 0.0), uWarm);',
-      '  c.rgb += (h(vUv * 917.0 + fract(uT)) - 0.5) * uGrain;',
-      '  gl_FragColor = c;',
-      '}',
-    ].join('\n'),
-  });
-  composer.addPass(film);
-
-  // the beams, dust, steam, glass and the shadow catcher stay out of the depth-based passes
-  let rooms = [], room = 0;
-  function hideFx(pass) {
-    const run = pass.render.bind(pass);
-    pass.render = (...a) => {
-      const list = rooms[room] ? [...rooms[room].k.fx, catcher] : [catcher], v = list.map((o) => o.visible);
-      list.forEach((o) => { o.visible = false; }); run(...a); list.forEach((o, i) => { o.visible = v[i]; });
-    };
-  }
-  hideFx(gtao); hideFx(bokeh);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d2c2, 0.55));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 1.9); sun.position.set(-2.2, 5, 3); sun.castShadow = true;
+  const sm = mobile.matches ? 1024 : 2048; sun.shadow.mapSize.set(sm, sm);
+  Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 20 });
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 6;
+  scene.add(sun);
+  // the notebook's shadow falls on the page itself
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.16, color: 0x1F3398 }));
+  table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
 
   // ---------- the notebook ----------
   const holder = new THREE.Group(); scene.add(holder);    // drops, tilts and turns the notebook as a whole
@@ -541,20 +402,13 @@ function main() {
   // ---------- motion ----------
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-  const soft = (x) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x));
   const mix = (a, b, t) => a + (b - a) * t;
+  // each step's turn happens in the middle of its scroll; the spread rests on either side
   const rest = (s) => { const i = Math.floor(s), f = s - i; return i + ease(clamp((f - 0.24) / 0.52)); };
-  const MAXR = 20, REST_YAW = -0.16, LIFT = 0.38, H0 = 3.0;
-  const TX = 0.2, TZ = -0.16;                                        // tilt while falling: the front-right corner is lowest
-  const fallH = (p) => H0 * (1 - 0.8 * (3 * p * p - 2 * p * p * p) - 0.2 * p * p); // slow start, still moving when it touches
-  const settle = (x) => Math.exp(-3.2 * x) * Math.cos(6 * x);        // rocks once or twice, then lies flat
 
-  let sw = null;
-  let sNow = 0, sGoal = 0, px = 0, py = 0, pxNow = 0, pyNow = 0, ready = false;
-  let clock = 0, idleT = 0, introT = 0;
-  const introEnd = () => P.drop + Math.max(P.wave, 2.5) + 0.3;
-
-  function pose(s) {
+  let sNow = 0, sGoal = 0, px = 0, py = 0, pxNow = 0, pyNow = 0, ready = false, dirty = true, fixS = null;
+  const t0 = performance.now();
+  function pose(s, time) {
     const open = clamp(s), oc = clamp((open - 0.12) / 0.88); // the band goes first, then the cover
     cover.rotation.z = Math.PI * oc;
     cover.position.y = 0.115 - 0.09 * oc; // centre of the front board: closed on top of the pages → open beside them
@@ -572,142 +426,23 @@ function main() {
     card.visible = s > 6.5;
     card.position.set(PW * 0.52, yRight(L - 1) + 0.012 + (1 - kce) * 0.7, PH * 0.3);
     card.rotation.set(0, 0.07 - (1 - kc) * 0.5, 0);
-    book.position.x = -0.5 * (1 - open);
+
+    // the closed notebook floats a little and leans towards the pointer; it settles as it opens
+    const rest0 = 1 - ease(open), idle = still.matches ? 0 : 1;
+    book.position.x = -0.5 * rest0;
+    holder.position.y = rest0 * (0.22 + 0.025 * Math.sin(time * 1.3) * idle);
+    holder.rotation.set(rest0 * (-0.32 + pyNow * 0.08), rest0 * (-0.42 + pxNow * 0.22), rest0 * 0.06);
+
+    // camera: frame the closed book, then the open spread
+    const W = mix(1.85, 2.5, ease(open)), H = mix(2.0, 1.7, ease(open));
+    const el = mix(1.0, 1.2, ease(open)); // angle above the table
+    const fov = cam.fov * Math.PI / 180, tf = Math.tan(fov / 2);
+    const d = Math.max((H / 2) / tf, (W / 2) / (tf * cam.aspect));
+    const zc = 0.04 + rest0 * 0.08;
+    cam.position.set(0, d * Math.sin(el) + rest0 * 0.15, zc + d * Math.cos(el));
+    cam.lookAt(0, rest0 * 0.18, zc);
   }
 
-  // Tilt and turn the notebook, then lift it so its lowest corner sits at height h.
-  // Returns where that corner is, so the ripple can start from it.
-  const corner = new THREE.Vector3(), low = new THREE.Vector3();
-  function place(h, tilt, sway, yaw) {
-    holder.position.set(0, 0, 0);
-    holder.rotation.set(TX * tilt + sway * 0.07 * Math.sin(clock * 1.1 + 1), yaw, TZ * tilt + sway * 0.09 * Math.sin(clock * 1.6));
-    holder.updateMatrix();
-    let minY = Infinity; const bx = book.position.x;
-    for (const x of [bx - SPR, bx + CW]) for (const y of [0, TOP]) for (const z of [-CH / 2, CH / 2]) {
-      corner.set(x, y, z).applyMatrix4(holder.matrix);
-      if (corner.y < minY) { minY = corner.y; low.copy(corner); }
-    }
-    holder.position.y = h - minY;
-    return low;
-  }
-
-  // camera: close on the falling notebook → the whole room corner → down onto the open spread
-  const V3 = (a) => new THREE.Vector3(...a);
-  const POSE = {
-    close: { t: V3([0, 0.05, 0.05]), az: 0.5, el: 0.5, r: 1.0 },
-    room: { t: V3([-0.7, 0.0, -0.45]), az: 0.66, el: 0.38, r: 2.9 },
-    open: { t: V3([0, 0, 0.04]), az: 0, el: 1.2 },
-  };
-  const fit = (r) => { const vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect); return r / Math.sin(Math.min(vf, hf) / 2); };
-  const openDist = () => { const tf = Math.tan(cam.fov * Math.PI / 360); return Math.max(0.85 / tf, 1.25 / (tf * cam.aspect)); };
-  const lmix = (a, b, t) => Math.exp(mix(Math.log(a), Math.log(b), t));
-  const tgt = new THREE.Vector3();
-  function camera(ci, open) {
-    const o = ease(open), C = POSE.close, Rm = POSE.room, O = POSE.open, idle = still.matches ? 0 : 1;
-    tgt.copy(C.t).lerp(Rm.t, ci).lerp(O.t, o);
-    const az = mix(mix(C.az, Rm.az, ci), O.az, o) + (pxNow * 0.05 + Math.sin(clock * 0.21) * 0.01 * idle) * (1 - o);
-    const el = mix(mix(C.el, Rm.el, ci), O.el, o) + (-pyNow * 0.03 + Math.sin(clock * 0.27) * 0.007 * idle) * (1 - o);
-    const d = lmix(lmix(fit(C.r), fit(Rm.r), ci), openDist(), o);
-    cam.position.set(tgt.x + d * Math.cos(el) * Math.sin(az), tgt.y + d * Math.sin(el), tgt.z + d * Math.cos(el) * Math.cos(az));
-    cam.lookAt(tgt);
-  }
-
-  // lights follow the room: they ease towards its settings
-  const Lt = { sky: new THREE.Color(), ground: new THREE.Color(), sun: new THREE.Color(), lamp: new THREE.Color(), hemi: 0, sunI: 0, lampI: 0, env: 0.3, sunPos: new THREE.Vector3(), lampPos: new THREE.Vector3() };
-  let envNow = 0.3;
-  function lightsFor(r, now) {
-    const l = r.light;
-    Lt.sky.set(l.hemi[0]); Lt.ground.set(l.hemi[1]); Lt.hemi = l.hemi[2];
-    Lt.sun.set(l.sun[0]); Lt.sunI = l.sun[1]; Lt.sunPos.set(...l.sun[2]);
-    Lt.lamp.set(l.lamp[0]); Lt.lampI = l.lamp[1]; Lt.lampPos.set(...l.lamp[2]);
-    Lt.env = l.env;
-    if (now) lights(1);
-  }
-  function lights(k) {
-    hemi.color.lerp(Lt.sky, k); hemi.groundColor.lerp(Lt.ground, k); hemi.intensity = mix(hemi.intensity, Lt.hemi, k);
-    sun.color.lerp(Lt.sun, k); sun.intensity = mix(sun.intensity, Lt.sunI, k); sun.position.lerp(Lt.sunPos, k);
-    lamp.color.lerp(Lt.lamp, k); lamp.intensity = mix(lamp.intensity, Lt.lampI, k); lamp.position.lerp(Lt.lampPos, k);
-    lamp.shadow.autoUpdate = lamp.intensity > 0.02;
-    envNow = mix(envNow, Lt.env, k);
-    bookMats.forEach((m) => { m.envMapIntensity = 0.25 + envNow; });
-  }
-
-  // ---------- room arrows ----------
-  const ctl = stage.querySelector('.rooms'), nameEl = ctl && ctl.querySelector('.room-name');
-  function showName() { if (nameEl) nameEl.textContent = rooms[room].name[LANG]; }
-  function swap(to) {
-    scene.remove(rooms[room].k.g); room = to; scene.add(rooms[room].k.g); lightsFor(rooms[room]); showName();
-  }
-  function go(dir) {
-    if (sw || introT < P.drop + P.wave * 0.6 || sNow > 0.5) return;
-    const to = (room + dir + rooms.length) % rooms.length;
-    if (still.matches) { rooms[room].U.uR.value = 0; swap(to); rooms[to].U.uR.value = MAXR; lights(1); return; }
-    sw = { t: 0, to, phase: 0, R0: rooms[room].U.uR.value };
-  }
-  if (ctl) {
-    ctl.querySelector('.room-prev').addEventListener('click', () => go(-1));
-    ctl.querySelector('.room-next').addEventListener('click', () => go(1));
-  }
-
-  // ---------- every frame ----------
-  function step(dt) {
-    clock += dt; idleT += dt * P.idle * (still.matches ? 0 : 1);
-    const ff = sGoal > 0.25 ? 5 : 1; // scrolling early: hurry the landing
-    if (introT < introEnd()) introT += dt * ff;
-    const open = clamp(sNow);
-    const pd = clamp(introT / P.drop);
-    let h = 0, tilt, sway = 0, R, falling = false;
-    let yaw = mix(-0.95, REST_YAW, ease(pd));
-    if (introT < P.drop) { h = fallH(pd); tilt = 1 - 0.25 * pd; sway = 1 - pd; R = 0; falling = true; }
-    else { const x = introT - P.drop; tilt = 0.75 * settle(x); R = MAXR * soft(x / P.wave); }
-
-    if (sw) {
-      sw.t += dt * ff;
-      if (sw.phase === 0) {            // the room folds back, the notebook lifts and tips
-        const p = clamp(sw.t / 0.95);
-        R = sw.R0 * (1 - soft(p)); h = LIFT * ease(p); tilt = 0.7 * ease(p);
-        if (p >= 1) { rooms[room].U.uR.value = 0; swap(sw.to); sw.phase = 1; sw.t = 0; R = 0; }
-      } else if (sw.phase === 1) {     // it drops back, corner first
-        const p = clamp(sw.t / 0.6);
-        h = LIFT * (1 - p * p); tilt = 0.7; R = 0; falling = true;
-        if (p >= 1) { sw.phase = 2; sw.t = 0; falling = false; }
-      } else {                         // touch: the new room ripples out while the notebook settles
-        tilt = 0.7 * settle(sw.t); R = MAXR * soft(sw.t / (P.wave * 0.8));
-        if (sw.t > Math.max(P.wave * 0.8, 1.8)) sw = null;
-      }
-    }
-
-    const U = rooms[room].U;
-    const at = place(h, still.matches ? 0 : tilt * (1 - ease(open)), sway, yaw * (1 - ease(open)));
-    if (falling) U.uC.value.set(at.x, 0, at.z); // the ripple will start where the corner touches
-    U.uR.value = R;
-    catcher.material.opacity = 0.16 * (1 - clamp((R - 0.5) / 1.2));
-    catcher.visible = catcher.material.opacity > 0.002;
-
-    // the room's own effects come in once it is all there
-    const rv = clamp((R - 14) / (MAXR - 14));
-    gtao.blendIntensity = rv; gtao.enabled = rv > 0.01 && !noAO;
-    const ap = 0.0011 * rv * (1 - ease(clamp(open * 1.5)));
-    bokeh.enabled = ap > 1e-5; bokeh.uniforms.aperture.value = ap;
-    bokeh.uniforms.focus.value = cam.position.distanceTo(holder.position);
-    film.uniforms.uVig.value = 0.42 * rv; film.uniforms.uWarm.value = rv; film.uniforms.uGrain.value = 0.028 * rv; film.uniforms.uT.value = clock;
-
-    const Ridle = mix(R, Math.min(R, 6), ease(clamp(open * 2))); // light beams and dust fade as the camera looks down at the pages
-    rooms[room].idle.forEach((f) => f(idleT, Ridle));
-    lights(still.matches ? 1 : 1 - Math.pow(0.04, dt));
-    pose(sNow);
-    const ci = ease(clamp((introT - P.drop * 0.85) / (P.wave * 1.1)));
-    camera(ci, open);
-
-    if (ctl) {
-      if (ctl.hidden && introT > P.drop + P.wave * 0.6) { ctl.hidden = false; requestAnimationFrame(() => ctl.classList.add('on')); }
-      ctl.classList.toggle('away', sNow > 0.4);
-      ctl.querySelectorAll('button').forEach((b) => { b.disabled = sNow > 0.4; });
-    }
-  }
-
-  let fixS = null;
-  const noAO = /[?&]ao=0/.test(location.search), noShadow = /[?&]gol=0/.test(location.search);
   function goal() {
     if (fixS != null) return;
     const steps = document.querySelectorAll('.step');
@@ -722,49 +457,28 @@ function main() {
   }
 
   function size() {
-    const w = stage.clientWidth, h = stage.clientHeight, pr = Math.min(1.5, devicePixelRatio);
-    renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
-    composer.setPixelRatio(pr); composer.setSize(w, h);
-    cam.aspect = w / h; cam.fov = w / h < 0.9 ? 34 : 30; cam.updateProjectionMatrix();
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(w, h, false);
+    cam.aspect = w / h; cam.fov = w / h < 0.9 ? 34 : 30; cam.updateProjectionMatrix(); dirty = true;
   }
 
-  let last = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!ready) return;
-    const ds = sGoal - sNow; sNow = Math.abs(ds) < 0.0005 ? sGoal : sNow + ds * (still.matches ? 1 : 1 - Math.pow(0.0006, dt));
+    const time = (now - t0) / 1000;
+    const k = still.matches ? 1 : 0.12;
+    const ds = sGoal - sNow; sNow = Math.abs(ds) < 0.0005 ? sGoal : sNow + ds * k;
     pxNow += (px - pxNow) * 0.06; pyNow += (py - pyNow) * 0.06;
-    step(dt);
-    composer.render(dt);
+    const moving = Math.abs(ds) > 0.0005 || (sNow < 1 && !still.matches);
+    if (!moving && !dirty) return;
+    pose(sNow, time); renderer.render(scene, cam); dirty = false;
   }
 
   addEventListener('scroll', goal, { passive: true });
   addEventListener('resize', () => { size(); goal(); });
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 
-  // ---------- ?ayar: sliders for the motion ----------
-  function replay() { introT = 0; sw = null; rooms.forEach((r) => { r.U.uR.value = 0; }); }
-  function panel() {
-    const el = document.createElement('div'); el.className = 'ayar';
-    const rows = [
-      ['drop', 'Defterin inişi', 1, 6, 0.1, ' sn'], ['wave', 'Dalganın yayılması', 1, 8, 0.1, ' sn'],
-      ['width', 'Dalga çizgisi kalınlığı', 0.05, 1, 0.01, ''], ['rim', 'Dalga çizgisi koyuluğu', 0, 1, 0.05, ''],
-      ['bump', 'Dalganın kabarması', 0, 0.6, 0.01, ''], ['idle', 'Odadaki hareket hızı', 0, 2.5, 0.05, '×'],
-    ];
-    el.innerHTML = '<b>Hareket ayarları</b>' + rows.map(([k, l, a, b, st, u]) => `<label><span>${l} <output data-k="${k}">${P[k]}${u}</output></span><input type="range" min="${a}" max="${b}" step="${st}" value="${P[k]}" data-k="${k}" data-u="${u}"></label>`).join('') +
-      '<div class="ayar-row"><button type="button" data-a="bas">Baştan oynat</button><button type="button" data-a="var">Varsayılan</button></div>';
-    const apply = () => rooms.forEach((r) => { r.U.uW.value = P.width; r.U.uRim.value = P.rim; r.U.uBump.value = P.bump; });
-    el.addEventListener('input', (e) => { const i = e.target; if (!i.dataset.k) return; P[i.dataset.k] = +i.value; el.querySelector(`output[data-k="${i.dataset.k}"]`).textContent = i.value + i.dataset.u; apply(); });
-    el.addEventListener('click', (e) => {
-      const a = e.target.dataset && e.target.dataset.a; if (!a) return;
-      if (a === 'var') { Object.assign(P, DEF); el.querySelectorAll('input').forEach((i) => { i.value = P[i.dataset.k]; el.querySelector(`output[data-k="${i.dataset.k}"]`).textContent = P[i.dataset.k] + i.dataset.u; }); apply(); }
-      replay();
-    });
-    document.body.appendChild(el);
-  }
-
-  // ---------- load: fonts and screens first, then draw the pages and build the rooms ----------
+  // ---------- load: fonts and screens first, then draw the pages ----------
   const img = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
   Promise.all([
     document.fonts.load('800 64px Figtree'), document.fonts.load('600 40px Figtree'),
@@ -783,22 +497,12 @@ function main() {
     });
     cardMats[2].map = cardTex(); cardMats[2].needsUpdate = true;
     coverFace.material.needsUpdate = coverInside.material.needsUpdate = true;
-
-    K.X = makeTextures(THREE, { aniso: maxAniso, LANG, T, INK });
-    rooms = buildRooms(K).make.map((f) => f());
-    size();
-    rooms.forEach((r) => scene.add(r.k.g)); renderer.compile(scene, cam); rooms.forEach((r) => scene.remove(r.k.g));
-    const q = new URLSearchParams(location.search); // ?oda=1&t=9&s=2 jump to a room / moment, for checking
-    if (q.has('oda')) room = (+q.get('oda') || 0) % rooms.length;
-    scene.add(rooms[room].k.g); lightsFor(rooms[room], true); showName();
-    if (q.has('ayar')) panel();
-    if (still.matches) introT = introEnd();
-    if (q.has('t')) introT = +q.get('t');
-    if (noShadow) renderer.shadowMap.enabled = false;
-    goal(); if (q.has('s')) { fixS = +q.get('s'); sGoal = fixS; } sNow = sGoal; ready = true;
+    bookMats.forEach((m) => { m.envMapIntensity = 0.55; });
+    size(); goal();
+    const q = new URLSearchParams(location.search); // ?s=2 holds the notebook at one moment, for checking
+    if (q.has('s')) { fixS = +q.get('s'); sGoal = fixS; }
+    sNow = sGoal; ready = true; dirty = true;
     body.classList.add('has-3d'); body.classList.remove('no-3d');
-    window.__defter = { scene, cam, rooms, P, get room() { return room; }, replay, go, composer, gtao, bokeh, bloom, film, holder, sun, lamp, hemi,
-      seek: (t) => { introT = t; }, open: (s) => { sGoal = sNow = s; }, tick: (dt, n = 1) => { for (let i = 0; i < n; i++) step(dt); composer.render(dt); } };
   }).catch((e) => { console.error(e); off(); });
   requestAnimationFrame(frame);
 }
