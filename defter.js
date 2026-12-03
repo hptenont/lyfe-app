@@ -370,6 +370,20 @@ function main() {
   composer.addPass(gtao);
   const bokeh = new BokehPass(scene, cam, { focus: 5, aperture: 0, maxblur: 0.007 }); bokeh.enabled = false;
   composer.addPass(bokeh);
+  // a single broken pixel (an overflowing highlight, a divide by zero on some graphics chips) would be
+  // smeared by the glow's blur into a black rectangle; clean such pixels and cap highlights first
+  composer.addPass(new ShaderPass({
+    uniforms: { tDiffuse: { value: null } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: [
+      'uniform sampler2D tDiffuse; varying vec2 vUv;',
+      'void main(){',
+      '  vec4 c = texture2D(tDiffuse, vUv);',
+      '  bool bad = any(isnan(c.rgb)) || any(isinf(c.rgb)) || c.r != c.r || c.g != c.g || c.b != c.b;',
+      '  gl_FragColor = bad ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(clamp(c.rgb, 0.0, 48.0), c.a);',
+      '}',
+    ].join('\n'),
+  }));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.55, paperLum * 1.12);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
