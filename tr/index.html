@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://lyfenotebook.com/img/tr-ana-sayfa.jpg">
 <meta property="og:url" content="https://lyfenotebook.com/tr/">
 <link rel="preload" href="../fonts/Figtree-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../landing.css?v=7">
+<link rel="stylesheet" href="../landing.css?v=8">
 </head>
 <body class="landing">
 
@@ -90,7 +90,8 @@
       <p class="kicker">Erken geldin</p>
       <p>Lyfe daha çıkmadı, sen bu sayfayı şimdiden buldun. Teşekkürler. Bizden sana bir kod:</p>
       <p class="code">FIRSTPAGE</p>
-      <p>Lyfe ücretsiz. Ek özellikler ileride Lyfe Plus ile gelecek; bu kodla Plus'ın ilk yılı kurucu fiyatına. Kod iPhone'da, App Store'da geçer.</p>
+      <p>Bu kodu sakla. İleride kodu olanlara özel bir sürprizimiz olacak. Kod iPhone'da, App Store'da geçer.</p>
+      <p class="fade-note">Kod her gün biraz silikleşir, 24 Aralık'ta yok olur.</p>
       <p><a href="mailto:hello@lyfenotebook.com?subject=FIRSTPAGE">Kodu bize yaz</a>, kurucu listesinde yerini ayıralım. Sana yalnız kodun ve Lyfe haberleri için yazarız.</p>
     </aside>
     <p class="mail">Soru ya da fikir? <a href="mailto:hello@lyfenotebook.com">hello@lyfenotebook.com</a></p>
@@ -103,7 +104,20 @@
 
 </main>
 
-<script>if(Date.now()<Date.parse('2026-12-24T00:00:00+03:00'))document.querySelector('.early').hidden=false</script>
+<script>
+// Early visitors only: the note shows until December 23 ends on the visitor's own clock,
+// and the code fades a little every day, like ink in the sun. ?d=2026-12-20 shows a given day.
+(function () {
+  var q = new URLSearchParams(location.search).get('d');
+  var now = q ? new Date(q + 'T12:00:00') : new Date();
+  var from = new Date(2026, 11, 4), end = new Date(2026, 11, 24);
+  if (now >= end) return;
+  var t = Math.max(0, Math.min(1, (now - from) / (end - from)));
+  var note = document.querySelector('.early');
+  note.style.setProperty('--ink-left', (1 - 0.85 * t).toFixed(3));
+  note.hidden = false;
+})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="../defter.js?v=13"></script>
 <script>setTimeout(()=>{if(!document.body.classList.contains('has-3d'))document.body.classList.add('no-3d')},12000)</script>

@@ -98,7 +98,9 @@ p { margin: 0 0 14px; text-wrap: pretty }
   font-size: 26px; font-weight: 800; letter-spacing: 3px;
   background: var(--surface); border: var(--line) dashed var(--ink); border-radius: 4px;
   user-select: all;
+  color: rgba(31, 51, 152, var(--ink-left, 1)); border-color: rgba(31, 51, 152, var(--ink-left, 1));
 }
+.early .fade-note { font-size: 14px; color: var(--faint) }
 .end .mail { margin-top: 26px }
 .rows { display: grid; gap: 10px; margin-top: 22px }
 .rows a {
