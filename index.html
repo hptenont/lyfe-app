@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://lyfenotebook.com/img/en-ana-sayfa.jpg">
 <meta property="og:url" content="https://lyfenotebook.com/">
 <link rel="preload" href="fonts/Figtree-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="landing.css?v=6">
+<link rel="stylesheet" href="landing.css?v=7">
 </head>
 <body class="landing">
 
@@ -86,6 +86,13 @@
     <p class="kicker">December 24</p>
     <h2>Your next page starts December 24.</h2>
     <p>Lyfe arrives on the App Store for iPhone and Apple Watch, free.</p>
+    <aside class="early" hidden>
+      <p class="kicker">You came early</p>
+      <p>Lyfe isn't out yet, and you already found this page. Thank you. Here's a code, from us:</p>
+      <p class="code">FIRSTPAGE</p>
+      <p>Lyfe is free. Extra features will come later with Lyfe Plus, and this code gives you its first year at the founder price. It works on iPhone, through the App Store.</p>
+      <p><a href="mailto:hello@lyfenotebook.com?subject=FIRSTPAGE">Send us the code</a> and we'll save your place on the founder list. We'll only write about your code and Lyfe news.</p>
+    </aside>
     <p class="mail">Questions or ideas? <a href="mailto:hello@lyfenotebook.com">hello@lyfenotebook.com</a></p>
     <nav class="rows">
       <a href="en/privacy/">Privacy</a>
@@ -96,6 +103,7 @@
 
 </main>
 
+<script>if(Date.now()<Date.parse('2026-12-24T00:00:00+03:00'))document.querySelector('.early').hidden=false</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="defter.js?v=13"></script>
 <script>setTimeout(()=>{if(!document.body.classList.contains('has-3d'))document.body.classList.add('no-3d')},12000)</script>

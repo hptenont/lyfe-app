@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://lyfenotebook.com/img/tr-ana-sayfa.jpg">
 <meta property="og:url" content="https://lyfenotebook.com/tr/">
 <link rel="preload" href="../fonts/Figtree-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../landing.css?v=6">
+<link rel="stylesheet" href="../landing.css?v=7">
 </head>
 <body class="landing">
 
@@ -86,6 +86,13 @@
     <p class="kicker">24 Aralık</p>
     <h2>Yeni sayfan 24 Aralık'ta başlıyor.</h2>
     <p>Lyfe, iPhone ve Apple Watch için App Store'a ücretsiz geliyor.</p>
+    <aside class="early" hidden>
+      <p class="kicker">Erken geldin</p>
+      <p>Lyfe daha çıkmadı, sen bu sayfayı şimdiden buldun. Teşekkürler. Bizden sana bir kod:</p>
+      <p class="code">FIRSTPAGE</p>
+      <p>Lyfe ücretsiz. Ek özellikler ileride Lyfe Plus ile gelecek; bu kodla Plus'ın ilk yılı kurucu fiyatına. Kod iPhone'da, App Store'da geçer.</p>
+      <p><a href="mailto:hello@lyfenotebook.com?subject=FIRSTPAGE">Kodu bize yaz</a>, kurucu listesinde yerini ayıralım. Sana yalnız kodun ve Lyfe haberleri için yazarız.</p>
+    </aside>
     <p class="mail">Soru ya da fikir? <a href="mailto:hello@lyfenotebook.com">hello@lyfenotebook.com</a></p>
     <nav class="rows">
       <a href="../gizlilik/">Gizlilik</a>
@@ -96,6 +103,7 @@
 
 </main>
 
+<script>if(Date.now()<Date.parse('2026-12-24T00:00:00+03:00'))document.querySelector('.early').hidden=false</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="../defter.js?v=13"></script>
 <script>setTimeout(()=>{if(!document.body.classList.contains('has-3d'))document.body.classList.add('no-3d')},12000)</script>

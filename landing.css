@@ -86,6 +86,19 @@ p { margin: 0 0 14px; text-wrap: pretty }
 .shot { display: none; width: min(210px, 56vw); height: auto; margin: 22px 0 0; border-radius: 22px; box-shadow: 0 18px 40px -22px rgba(31, 51, 152, .55), 0 0 0 1px rgba(31, 51, 152, .08) }
 .no-3d .shot { display: block }
 
+/* Early visitors (until launch day): a thank-you note with the founder code. */
+.early {
+  margin: 28px 0 4px; padding: 20px 22px 8px; max-width: 460px;
+  background: var(--pastel-blue); border-radius: 4px; transform: rotate(.8deg);
+  box-shadow: 0 8px 18px -10px rgba(31, 51, 152, .45);
+}
+.early .kicker { margin-bottom: 10px }
+.early .code {
+  width: fit-content; margin: 4px 0 16px; padding: 8px 16px;
+  font-size: 26px; font-weight: 800; letter-spacing: 3px;
+  background: var(--surface); border: var(--line) dashed var(--ink); border-radius: 4px;
+  user-select: all;
+}
 .end .mail { margin-top: 26px }
 .rows { display: grid; gap: 10px; margin-top: 22px }
 .rows a {
