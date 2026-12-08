@@ -53,21 +53,23 @@ nav .lang {
 }
 nav .lang:hover { color: var(--ink) }
 .mark {
-  --logo: 76px;
+  --logo: 79.6px;
   /* The line runs to the screen's edges, past the text column. */
   flex: 0 0 100vw;
   margin-left: calc(50% - 50vw);
   display: flex; align-items: center;
   color: var(--ink); text-decoration: none;
 }
-/* The line, as thick as the letters' stroke (26.2 of the logo's 680 units). */
+/* The line, as thick as the letters' stroke (26.2 of the logo's 712 units). */
 .mark::before, .mark::after {
   content: ""; flex: 1;
-  height: calc(var(--logo) * 26.2 / 680);
+  height: calc(var(--logo) * 26.2 / 712);
   background: currentColor;
 }
 .mark .logo {
-  width: var(--logo); aspect-ratio: 680 / 452; flex: none;
+  width: var(--logo); aspect-ratio: 712 / 452; flex: none;
+  /* the lines run 12 units under the logo, over its round ends, so they join without a seam */
+  margin-inline: calc(var(--logo) * -12 / 712);
   background: currentColor;
   -webkit-mask: url(logo.svg) center / contain no-repeat;
   mask: url(logo.svg) center / contain no-repeat;

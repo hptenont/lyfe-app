@@ -191,7 +191,8 @@ function main() {
     return tex(c);
   }
   function logoOn(g, logo, color, cx, cy, w) {
-    const h = w * 452 / 680, t = document.createElement('canvas'); t.width = w; t.height = h; const tg = t.getContext('2d');
+    w = w * 712 / 680; // the letters stay the size they were before the round ends got their room
+    const h = w * 452 / 712, t = document.createElement('canvas'); t.width = w; t.height = h; const tg = t.getContext('2d');
     tg.drawImage(logo, 0, 0, w, h); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = color; tg.fillRect(0, 0, w, h);
     g.drawImage(t, cx - w / 2, cy - h / 2);
   }
